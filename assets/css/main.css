@@ -1,0 +1,640 @@
+/* =====================================================================
+   Afore page stylesheet
+   ---------------------------------------------------------------------
+   A close cousin of the essay site (jakehramos.com): same paper, ink,
+   typeface and tokens, with a little more structure for a pitch.
+
+   Written mobile-first: the rules outside any @media block are the
+   phone layout; the @media blocks near the end add to it on wider screens.
+
+   1. Fonts
+   2. Design tokens (change the look here)
+   3. Base
+   4. Sticky navigation
+   5. Hero
+   6. Sections: numbers, titles, prose
+   7. Mini memo (<details>)
+   8. Stat tiles and the five-step plan
+   9. Pull quote and callout
+   10. Contact and footer
+   11. Accessibility utilities
+   12. Wider screens
+   13. Print
+   ===================================================================== */
+
+
+/* 1. Fonts ------------------------------------------------------------
+   EB Garamond, self-hosted (SIL Open Font License, see assets/fonts/OFL.txt).
+   The same trimmed files as the essay site. Only the upright file is
+   preloaded (in index.html); the italic loads when first needed. */
+
+@font-face {
+  font-family: "EB Garamond";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/eb-garamond-roman.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/eb-garamond-italic.woff2") format("woff2");
+}
+
+
+/* 2. Design tokens ----------------------------------------------------
+   Colours are identical to the essay site.
+   Contrast on --paper: ink 14.1:1, ink-muted 5.4:1, accent 8.4:1.
+   On the --tint wash (tiles, memo, callout): ink 12.9:1, ink-muted 4.9:1,
+   accent 7.7:1. All pass WCAG AA; body text passes AAA. */
+
+:root {
+  --paper:        #f2ead8;  /* page background */
+  --ink:          #211c16;  /* body text */
+  --ink-muted:    #6a5c4c;  /* labels, captions, secondary text */
+  --accent:       #6e2f1f;  /* links, section numbers ("rubric" red-brown) */
+  --accent-hover: #4f2216;
+  --rule:         #cbbd9f;  /* hairline dividers */
+  --rule-strong:  #a8977a;  /* stronger hairlines, link underlines */
+  --tint:         rgba(110, 92, 60, 0.07);  /* wash behind tiles, memo, callout */
+  --selection:    #e3d5b5;
+
+  /* Type */
+  --font-text: "EB Garamond", Garamond, "Iowan Old Style", "Palatino Linotype",
+               Palatino, "Book Antiqua", Georgia, serif;
+  --text-size: clamp(1.1875rem, 1.05rem + 0.55vw, 1.375rem);  /* 19px → 22px */
+  --leading:   1.6;
+  --tracking-caps: 0.08em;  /* letter-spacing for small-capital labels */
+
+  /* Layout */
+  --measure: 32em;          /* page column, about 65–75 characters per line */
+  --gutter:  1.25rem;       /* minimum side margin on phones */
+  --nav-h:   2.75rem;       /* sticky bar height = 44px tap target */
+  --section-gap: clamp(3.5rem, 2.5rem + 5vw, 6rem);
+}
+
+
+/* 3. Base ------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;  /* stop iOS enlarging text in landscape */
+  text-size-adjust: 100%;
+}
+
+/* Smooth scrolling for nav links, unless the reader has asked their
+   device to reduce motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  background-image: url("paper-grain.svg");  /* faint paper fibre */
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--text-size);
+  font-weight: 400;
+  line-height: var(--leading);
+  font-kerning: normal;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-variant-ligatures: common-ligatures;
+  text-rendering: optimizeLegibility;
+  overflow-wrap: break-word;  /* long words and URLs wrap, never scroll sideways */
+}
+
+::selection { background: var(--selection); color: var(--ink); }
+
+b, strong { font-weight: 600; }
+
+a {
+  color: var(--accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 0.18em;
+}
+
+a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+/* Small-capital label style, as on the essay site. */
+.caps {
+  font-variant-caps: all-small-caps;
+  font-variant-numeric: oldstyle-nums;
+  letter-spacing: var(--tracking-caps);
+}
+
+/* The centred page column. Side padding grows to clear an iPhone's notch
+   or rounded corners in landscape. */
+.wrap {
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-left:  max(var(--gutter), env(safe-area-inset-left));
+  padding-right: max(var(--gutter), env(safe-area-inset-right));
+}
+
+
+/* 4. Sticky navigation ------------------------------------------------
+   One slim bar that stays at the top. On phones the links form a single
+   row you can swipe sideways (no menu button, so no JavaScript). Every
+   link is at least 44×44px, the minimum comfortable tap target. */
+
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding-top: env(safe-area-inset-top);
+  background-color: var(--paper);
+  background-image: url("paper-grain.svg");
+  border-bottom: 1px solid var(--rule);
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.site-nav .nav-home {
+  display: none;  /* shown on wider screens, see section 12 */
+}
+
+.site-nav ul {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  margin: 0 -0.6rem;  /* lines the first word up with the text column */
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;  /* swipeable, but no visible scroll bar */
+}
+
+.site-nav ul::-webkit-scrollbar { display: none; }
+
+.site-nav a {
+  display: flex;
+  align-items: center;
+  min-height: var(--nav-h);
+  min-width: 44px;
+  padding-inline: 0.6rem;
+  color: var(--ink-muted);
+  font-size: 1.0625rem;  /* 17px; small capitals read clearly at this size */
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-nav a:hover { color: var(--ink); }
+
+/* Inside the scrolling row, draw focus outlines inward so they aren't cut off. */
+.site-nav ul a:focus-visible { outline-offset: -4px; }
+
+.nav-num {
+  display: none;  /* section numbers appear in the bar on wider screens */
+  margin-right: 0.35em;
+  color: var(--accent);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+
+/* 5. Hero ------------------------------------------------------------- */
+
+.hero {
+  padding-top: clamp(3rem, 2rem + 6vw, 7rem);
+  scroll-margin-top: calc(var(--nav-h) + env(safe-area-inset-top) + 3rem);
+}
+
+.eyebrow {
+  margin: 0 0 0.6em;
+  color: var(--ink-muted);
+  font-size: 0.9em;
+  line-height: 1.35;
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.5rem + 3.6vw, 3.75rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.arrow {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.hero-sub {
+  margin: 0.9em 0 0;
+  color: var(--ink-muted);
+  font-size: 1.15em;
+  font-style: italic;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* Short hairline under the hero, echoing the essay site's title rule. */
+.hero::after {
+  content: "";
+  display: block;
+  width: 2.5em;
+  margin-top: 2em;
+  border-top: 1px solid var(--rule-strong);
+}
+
+
+/* 6. Sections: numbers, titles, prose -------------------------------- */
+
+.section {
+  margin-top: var(--section-gap);
+  /* When a nav link jumps here, stop below the sticky bar, not under it. */
+  scroll-margin-top: calc(var(--nav-h) + env(safe-area-inset-top) + 1.25rem);
+}
+
+.section-title {
+  margin: 0 0 0.6em;
+  font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.4rem);
+  font-weight: 500;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* "01"–"04": small, in the rubric colour, above the title, with a
+   short hairline beside it. */
+.section-num {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  margin-bottom: 0.5em;
+  color: var(--accent);
+  font-size: 1rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.section-num::after {
+  content: "";
+  width: 2.5rem;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.kicker {
+  margin: -0.2em 0 1em;
+  color: var(--ink-muted);
+  font-size: 1.2em;
+  font-style: italic;
+}
+
+.prose p { margin: 0; }
+.prose p + p { margin-top: 1em; }
+
+/* Small-capital sub-heading, e.g. "A five-step plan". */
+.block-title {
+  margin: 2.5em 0 0.75em;
+  color: var(--ink-muted);
+  font-size: 0.95em;
+  font-weight: 400;
+  font-variant-caps: all-small-caps;
+  letter-spacing: var(--tracking-caps);
+}
+
+
+/* 7. Mini memo (<details>) -------------------------------------------
+   Closed by default; the whole header bar is the tap target. No JavaScript:
+   the browser's own open/close behaviour does the work. */
+
+.memo {
+  margin-top: 2em;
+  background: var(--tint);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+.memo summary {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  min-height: 44px;
+  padding: 0.9em 1.1em;
+  cursor: pointer;
+  list-style: none;  /* hide the default triangle */
+}
+
+.memo summary::-webkit-details-marker { display: none; }
+
+.memo-text { flex: 1; min-width: 0; }
+.memo-label,
+.memo-title { display: block; }
+
+.memo-label {
+  color: var(--ink-muted);
+  font-size: 0.85em;
+}
+
+.memo-title {
+  font-size: 1.15em;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.memo summary:hover .memo-title { color: var(--accent); }
+
+/* Plus sign that turns into a minus when open, drawn with CSS lines. */
+.memo summary::after {
+  content: "";
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-left: auto;
+  color: var(--accent);
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+}
+
+.memo[open] summary::after {
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+}
+
+.memo-body {
+  margin: 0;
+  padding: 0.4em 1.1em 1.2em;
+  border-top: 1px solid var(--rule);
+}
+
+.memo-body dt {
+  margin-top: 0.9em;
+  color: var(--ink-muted);
+  font-size: 0.9em;
+}
+
+.memo-body dd { margin: 0.1em 0 0; }
+
+
+/* 8. Stat tiles and the five-step plan ------------------------------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr;  /* one column on phones */
+  gap: 0.75rem;
+  margin: 2em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* On phones each tile is a compact row: number left, label right. */
+.stat {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, auto) 1fr;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 0.9em 1.1em;
+  background: var(--tint);
+  border-top: 2px solid var(--accent);
+}
+
+.stat-value {
+  font-size: 2em;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.stat-label {
+  min-width: 0;
+  color: var(--ink-muted);
+  font-size: 0.9em;
+  line-height: 1.35;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  column-gap: 0.75rem;
+  padding-block: 1em;
+  border-top: 1px solid var(--rule);
+  counter-increment: step;
+}
+
+.steps li:last-child { border-bottom: 1px solid var(--rule); }
+
+.steps li::before {
+  content: counter(step);
+  grid-row: span 2;
+  color: var(--accent);
+  font-size: 1.6em;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.steps li > * { grid-column: 2; min-width: 0; }
+
+.step-title {
+  margin: 0 0 0.2em;
+  font-size: 1.05em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.steps p { margin: 0; }
+
+
+/* 9. Pull quote and callout ------------------------------------------ */
+
+.pull-quote {
+  margin: 2.25em 0;
+  padding-left: 1em;
+  border-left: 2px solid var(--accent);
+}
+
+.pull-quote blockquote { margin: 0; }
+
+.pull-quote p {
+  margin: 0;
+  font-size: clamp(1.35rem, 1.1rem + 1.1vw, 1.75rem);
+  font-style: italic;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.pull-quote figcaption {
+  margin-top: 0.75em;
+  color: var(--ink-muted);
+  font-size: 0.9em;
+  font-variant-caps: all-small-caps;
+  letter-spacing: var(--tracking-caps);
+}
+
+.callout {
+  margin-top: 2em;
+  padding: 1.1em 1.2em 1.2em;
+  background: var(--tint);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--accent);
+}
+
+.callout-label {
+  margin: 0 0 0.6em;
+  color: var(--accent);
+  font-size: 0.9em;
+}
+
+.callout-list { margin: 0; }
+
+.callout-list > div { min-width: 0; }
+
+.callout-list > div + div {
+  margin-top: 0.9em;
+  padding-top: 0.9em;
+  border-top: 1px solid var(--rule);
+}
+
+.callout-list dt { font-weight: 600; line-height: 1.3; }
+.callout-list dd { margin: 0.2em 0 0; }
+
+
+/* 10. Contact and footer --------------------------------------------- */
+
+.contact-list { margin: 1.5em 0 0; }
+
+.contact-list > div {
+  display: grid;
+  grid-template-columns: 6.5em 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding-block: 0.6em;
+  border-top: 1px solid var(--rule);
+}
+
+.contact-list > div:last-child { border-bottom: 1px solid var(--rule); }
+
+.contact-list dt { color: var(--ink-muted); white-space: nowrap; }
+
+.contact-list dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;  /* long email addresses and URLs wrap */
+}
+
+.site-footer {
+  margin-top: var(--section-gap);
+  padding-top: 1.25rem;
+  padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));  /* clear the iPhone home bar */
+  color: var(--ink-muted);
+}
+
+.site-footer p {
+  margin: 0;
+  font-size: 0.9em;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+
+/* 11. Accessibility utilities ---------------------------------------- */
+
+.skip-link {
+  position: absolute;
+  z-index: 20;
+  left: 1rem;
+  top: 1rem;
+  padding: 0.4em 0.8em;
+  background: var(--paper);
+  color: var(--accent);
+  transform: translateY(-300%);
+}
+
+.skip-link:focus { transform: none; }
+
+/* Hidden visually but still read aloud by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+
+/* 12. Wider screens ---------------------------------------------------- */
+
+/* Large phones in landscape, small tablets and up. */
+@media (min-width: 40rem) {
+  .nav-num { display: inline; }
+
+  /* Stat tiles: three across, number above label. */
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stat {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 0.5rem;
+  }
+
+  /* Memo: labels on the left, text on the right. */
+  .memo-body {
+    display: grid;
+    grid-template-columns: 6.5em 1fr;
+    column-gap: 1em;
+  }
+  .memo-body dd { margin-top: 0.9em; }
+}
+
+/* Laptops: add the name to the left of the bar. */
+@media (min-width: 60rem) {
+  .site-nav .nav-home {
+    display: flex;
+    margin-right: auto;
+    padding-inline: 0;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .site-nav ul { flex: none; }
+
+  .pull-quote { margin-inline: -1em 0; padding-left: 1.5em; }
+}
+
+
+/* 13. Print ------------------------------------------------------------ */
+
+@media print {
+  body { background: none; font-size: 11pt; }
+  .site-nav, .skip-link, .site-footer a { display: none; }
+  .hero { padding-top: 0; }
+  a { color: inherit; text-decoration: none; }
+  .contact-list a::after { content: " (" attr(href) ")"; }
+
+  /* Print the memo even if it was left closed (Chrome/Edge; other browsers
+     print it only if it was opened first). */
+  .memo::details-content { content-visibility: visible; display: block; }
+  .memo summary::after { display: none; }
+
+  .stat, .steps li, .pull-quote, .callout, .memo { break-inside: avoid; }
+  .section-title { break-after: avoid; }
+}

@@ -1,0 +1,86 @@
+# Check the page, package only the site files, and deploy to GitHub Pages.
+#
+# Runs on every push to main. If the check fails, nothing is deployed and
+# the previously published page stays live.
+# Uses only official GitHub-owned actions (the repository allows no others).
+
+name: Check and deploy page
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # allows a manual re-deploy from the Actions tab
+
+# Default: read-only. The deploy job alone gets the two permissions it needs.
+permissions:
+  contents: read
+
+# Never run two deployments at once; never cancel one that is in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Copy only the files the page needs into _site/. README.md, CLAUDE.md
+      # and the workflow itself are never published.
+      - name: Collect site files
+        run: |
+          mkdir _site
+          cp -r index.html .nojekyll favicon.ico favicon.svg apple-touch-icon.png assets _site/
+
+      # Guardrails, matching the rules in CLAUDE.md. Any hit stops the deploy.
+      - name: Check site files
+        run: |
+          fail=0
+          if grep -rniI '<script' _site; then
+            echo "::error::JavaScript found. This page must stay script-free."; fail=1
+          fi
+          # Plain links to other sites are fine; loading files from them is not.
+          if grep -rniE 'src="(https?:)?//|<link[^>]*href="(https?:)?//' _site --include='*.html'; then
+            echo "::error::The page loads a file from another site."; fail=1
+          fi
+          if grep -rniE "url\(['\"]?(https?:)?//" _site --include='*.css'; then
+            echo "::error::The stylesheet loads a file from another site."; fail=1
+          fi
+          if grep -rniI 'kampus' _site; then
+            echo "::error::KampusVC must not appear on the page."; fail=1
+          fi
+          if ! grep -q 'name="robots" content="noindex, nofollow"' _site/index.html; then
+            echo "::error::The noindex tag is missing."; fail=1
+          fi
+          if ! grep -q 'http-equiv="Content-Security-Policy"' _site/index.html; then
+            echo "::error::The Content Security Policy tag is missing."; fail=1
+          fi
+          exit $fail
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write      # publish to GitHub Pages
+      id-token: write   # prove the deployment comes from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
