@@ -2,8 +2,9 @@
    Afore page stylesheet
    ---------------------------------------------------------------------
    Same visual family as the essay site (jakehramos.com): paper background,
-   EB Garamond, generous spacing. On this page all text and links are
-   black; only hairline rules and borders are light grey.
+   EB Garamond, generous spacing. All text and links are black; only
+   hairline rules and borders are light grey. Graphics use thin black
+   outlines and are drawn with plain HTML and CSS (no images, no JavaScript).
 
    Written mobile-first: the rules outside any @media block are the
    phone layout; the @media blocks near the end add to it on wider screens.
@@ -11,18 +12,17 @@
    1. Fonts
    2. Design tokens (change the look here)
    3. Base: page, links, focus
-   4. Sticky navigation
-   5. Header, intro and table of contents
-   6. Sections: rules, headings, headline sentences, prose rhythm
-   7. Labelled lines (Part 1) and lists
-   8. Proof numbers (Part 2)
-   9. Dropdowns (<details>)
-   10. Flow graphic (inside the Go-to-market dropdown)
-   11. Links row (Part 4)
-   12. Accessibility utilities
-   13. Wider screens
-   14. Motion (quiet animations; off for "reduce motion" and in print)
-   15. Print
+   4. Intro
+   5. The four dropdowns
+   6. Text and lists inside the dropdowns
+   7. Graphic: Problem → Solution
+   8. Graphic: numbered cards
+   9. Graphic: proof numbers
+   10. Links row and footer
+   11. Accessibility utilities
+   12. Wider screens
+   13. Motion (quiet animations; off for "reduce motion" and in print)
+   14. Print
    ===================================================================== */
 
 
@@ -64,22 +64,17 @@
   --font-text: "EB Garamond", Garamond, "Iowan Old Style", "Palatino Linotype",
                Palatino, "Book Antiqua", Georgia, serif;
   --text-size: clamp(1.1875rem, 1.05rem + 0.55vw, 1.375rem);  /* body: 19px → 22px */
-  --h1-size:   clamp(2.25rem, 1.6rem + 3vw, 3.4rem);
-  --h2-size:   clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem);         /* every part heading */
-  --lede-size: 1.18em;                                         /* headline sentence: between body and h2 */
+  --h1-size:   clamp(1.85rem, 1.45rem + 1.8vw, 2.6rem);
+  --fold-title-size: 1.15em;                                   /* dropdown titles and graphic titles */
   --leading:   1.55;
-  --tracking-caps: 0.08em;
 
   /* Rhythm */
   --flow:      1em;     /* between paragraphs */
-  --block-gap: 1.35em;  /* before dropdowns, proof numbers, links row */
+  --block-gap: 1.35em;  /* around graphics and the links row */
 
   /* Layout */
   --measure: 32em;      /* text column, about 65–75 characters per line */
   --gutter:  1.25rem;   /* minimum side margin on phones */
-  --nav-h:   2.75rem;   /* sticky bar height = 44px tap target */
-  --section-gap: clamp(2rem, 1.5rem + 2.5vw, 3.25rem);   /* space above each hairline */
-  --section-pad: clamp(1.5rem, 1.1rem + 1.75vw, 2.25rem); /* space below it */
 }
 
 
@@ -90,12 +85,6 @@
 html {
   -webkit-text-size-adjust: 100%;  /* stop iOS enlarging text in landscape */
   text-size-adjust: 100%;
-}
-
-/* Smooth scrolling for nav links, unless the reader has asked their
-   device to reduce motion. */
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
 }
 
 body {
@@ -135,12 +124,6 @@ a:hover { text-decoration-thickness: 2px; }
   border-radius: 1px;
 }
 
-/* Small-capital label style, as on the essay site (used in the nav). */
-.caps {
-  font-variant-caps: all-small-caps;
-  letter-spacing: var(--tracking-caps);
-}
-
 /* The centred page column. Side padding grows to clear an iPhone's notch
    or rounded corners in landscape. */
 .wrap {
@@ -151,246 +134,40 @@ a:hover { text-decoration-thickness: 2px; }
 }
 
 
-/* 4. Sticky navigation ------------------------------------------------
-   One slim bar that stays at the top. If the links don't fit (very narrow
-   phones) the row swipes sideways; no menu button, so no JavaScript.
-   Every link is at least 44×44px, the minimum comfortable tap target. */
 
-.site-nav {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  padding-top: env(safe-area-inset-top);
-  background-color: var(--paper);
-  background-image: url("paper-grain.svg");
-  border-bottom: 1px solid var(--rule);
-}
+/* 4. Intro ---------------------------------------------------------------- */
 
-.site-nav ul {
-  display: flex;
-  justify-content: space-between;
-  margin: 0 -0.4rem;  /* lines the first and last words up with the text column */
-  padding: 0;
-  list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;  /* swipeable, but no visible scroll bar */
-}
-
-.site-nav ul::-webkit-scrollbar { display: none; }
-
-.site-nav a {
-  display: flex;
-  align-items: center;
-  min-height: var(--nav-h);
-  min-width: 44px;
-  padding-inline: 0.4rem;
-  font-size: 1rem;  /* 16px small capitals: all four fit on a 375px phone */
-  letter-spacing: 0.06em;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.site-nav a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
-
-/* Inside the scrolling row, draw focus outlines inward so they aren't cut off. */
-.site-nav a:focus-visible { outline-offset: -4px; }
-
-
-/* 5. Header, intro and table of contents ----------------------------- */
-
-.intro {
-  padding-top: clamp(1.75rem, 1.25rem + 2.5vw, 3.5rem);
-  scroll-margin-top: calc(var(--nav-h) + env(safe-area-inset-top) + 3rem);
-}
+.intro { padding-top: clamp(1.75rem, 1.25rem + 2.5vw, 3.5rem); }
 
 .title {
-  margin: 0 0 0.45em;
+  margin: 0 0 0.55em;
   font-size: var(--h1-size);
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.01em;
-  text-wrap: balance;
 }
 
-/* Table of contents: a numbered list, each line a link. */
-.toc {
-  margin-top: 1.1em;
-  padding: 0.5em 0 0;
-  border-top: 1px solid var(--rule);
-}
-
-.toc ol {
-  margin: 0;
-  padding-left: 1.5em;
-}
-
-.toc li::marker { font-variant-numeric: lining-nums; }
-
-/* A taller tap area for each line without changing how it looks. */
-.toc a {
-  display: inline-block;
-  padding-block: 0.2em;
-}
-
-/* Email and LinkedIn, on their own line under the intro. */
-.prose > .contact { margin-top: 0.5em; }
-
-
-/* 6. Sections: rules, headings, headline sentences, prose rhythm ----- */
-
-.section {
-  margin-top: var(--section-gap);
-  padding-top: var(--section-pad);
-  border-top: 1px solid var(--rule);  /* the thin rule between parts */
-  /* When a link jumps here, the heading stops just below the sticky bar
-     and the rule above it tucks under the bar. */
-  scroll-margin-top: calc(var(--nav-h) + env(safe-area-inset-top) + 1.25rem - var(--section-pad));
-}
-
-/* Every part heading: one font, size and weight. */
-.section-title {
-  margin: 0 0 0.6em;
-  font-size: var(--h2-size);
-  font-weight: 500;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-
-/* The headline sentence: the section's main point at a glance. */
-.lede {
-  margin: 0 0 0.9em;
-  font-size: var(--lede-size);
-  font-weight: 400;
-  line-height: 1.4;
-  text-wrap: pretty;
-}
-
-/* Paragraph spacing: the same gap everywhere on the page. */
 .prose > * { margin-block: 0; }
 .prose > * + * { margin-top: var(--flow); }
 
 /* Avoid a single word stranded on the last line (ignored where unsupported). */
-.prose p, li { text-wrap: pretty; }
+p, li { text-wrap: pretty; }
 
 
-/* 7. Labelled lines (Part 1) and lists -------------------------------- */
+/* 5. The four dropdowns ---------------------------------------------------
+   Closed by default. Each row shows a title and a one-line preview; the
+   whole row is the tap target, with a hairline border, a light wash and a
+   chevron that turns when opened. No JavaScript. */
 
-/* Part 1's three facts: no bullets, clearly spaced apart. */
-.facts {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.facts li + li {
-  margin-top: 0.8em;
-  padding-top: 0.8em;
-  border-top: 1px solid var(--rule);
-}
-
-/* Bullets inside dropdowns, each starting with a bold label. */
-.labelled {
-  margin: 0;
-  padding-left: 1.1em;
-}
-
-.labelled li + li { margin-top: 0.65em; }
-
-/* The verdict's numbered points, inside the bulleted list. */
-.labelled ol {
-  margin: 0.35em 0 0;
-  padding-left: 1.3em;
-}
-
-.labelled ol li + li { margin-top: 0.3em; }
-
-.labelled ol li::marker { font-variant-numeric: lining-nums; }
-
-/* Part 3's two criteria. */
-.criteria { padding-left: 1.5em; }
-
-.criteria li { padding-left: 0.2em; }
-
-.criteria li + li { margin-top: 0.5em; }
-
-.criteria li::marker {
-  font-weight: 600;
-  font-variant-numeric: lining-nums;
-}
-
-
-/* 8. Proof numbers (Part 2) --------------------------------------------
-   Two filters side by side with an arrow between them: UCLA, then the
-   club inside it. Slightly smaller on phones (section 13). */
-
-.proof {
-  --proof-gap: 2.75em;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--proof-gap);
-  margin: 0 0 var(--block-gap);
-  padding: 0.9em 0;
-  list-style: none;
-  border-block: 1px solid var(--rule);
-}
-
-.proof li {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25em;
-}
-
-/* The arrow between the two numbers: a line plus an arrowhead. */
-.proof li + li::before {
-  content: "";
-  position: absolute;
-  top: 0.95em;
-  right: calc(100% + 0.5em);
-  width: calc(var(--proof-gap) - 1em);
-  height: 1px;
-  background: var(--ink);
-}
-
-.proof li + li::after {
-  content: "";
-  position: absolute;
-  top: 0.95em;
-  right: calc(100% + 0.55em);
-  width: 0.5em;
-  height: 0.5em;
-  border-right: 1px solid var(--ink);
-  border-bottom: 1px solid var(--ink);
-  transform: translateY(-50%) rotate(-45deg);
-}
-
-.proof-num {
-  font-size: 1.9em;
-  font-weight: 500;
-  line-height: 1;
-  font-variant-numeric: lining-nums;
-}
-
-.proof-label {
-  font-size: 0.85em;
-  line-height: 1.3;
-}
-
-
-/* 9. Dropdowns (<details>) ----------------------------------------------
-   Closed by default. The whole row is the tap target, with a hairline
-   border, a light wash and a chevron that turns when opened. No JavaScript:
-   the browser's own open/close behaviour does the work. */
+.sections { margin-top: 1.6em; }
 
 .fold {
-  margin-top: var(--block-gap);
   border: 1px solid var(--rule);
   border-radius: 2px;
+  scroll-margin-top: 1rem;
 }
 
-.fold + .fold { margin-top: 0.75em; }  /* stacked dropdowns sit closer together */
+.fold + .fold { margin-top: 0.75em; }
 
 .fold summary {
   display: flex;
@@ -398,13 +175,10 @@ a:hover { text-decoration-thickness: 2px; }
   justify-content: space-between;
   gap: 1em;
   min-height: 48px;
-  padding: 0.6em 1em;
+  padding: 0.75em 1em;
   background: var(--tint);
-  font-weight: 600;
-  line-height: 1.3;
   cursor: pointer;
   list-style: none;  /* hide the default triangle */
-  text-wrap: balance;  /* no single word left alone on a second line */
 }
 
 .fold summary::-webkit-details-marker { display: none; }
@@ -412,6 +186,26 @@ a:hover { text-decoration-thickness: 2px; }
 .fold summary:hover { background: var(--tint-hover); }
 
 .fold summary:focus-visible { outline-offset: 2px; }
+
+.fold-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  min-width: 0;
+}
+
+.fold-title {
+  font-size: var(--fold-title-size);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.fold-preview {
+  font-size: 0.9em;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
 
 /* Chevron drawn with two borders: points down when closed, up when open. */
 .fold summary::after {
@@ -430,57 +224,78 @@ a:hover { text-decoration-thickness: 2px; }
   transform: rotate(-135deg);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .fold summary::after { transition: transform 0.2s ease, margin 0.2s ease; }
-}
-
 .fold[open] summary { border-bottom: 1px solid var(--rule); }
 
-.fold-body { padding: 1em 1em 1.1em; }
+.fold-body { padding: 1em 1em 1.25em; }
 
 
-/* 10. Flow graphic (inside the Go-to-market dropdown) -----------------
-   Four outlined boxes joined by arrows.
-   Phones: a vertical column with downward arrows. Wider screens: a row (section 13).
-   The arrows are drawn with CSS; screen readers get the hidden sentence
-   in index.html instead. */
+/* 6. Text and lists inside the dropdowns ------------------------------- */
 
-.flow {
-  --arrow-gap: 1.75em;
-  margin: 0.1em 0 1.25em;
-  font-size: 0.95em;
+/* Each graphic gets a little more room above and below than a paragraph. */
+.prose > .ps, .prose > .scorecard, .prose > .proof { margin-top: var(--block-gap); }
+.prose > .ps + *, .prose > .scorecard + *, .prose > .proof + * { margin-top: var(--block-gap); }
+
+/* Headings inside graphics: one style for every h3, one for every h4. */
+.graphic-title {
+  margin: 0 0 0.6em;
+  font-size: var(--fold-title-size);
+  font-weight: 600;
+  line-height: 1.25;
 }
 
-.flow-steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--arrow-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* "The plan:" list: bullets that start with a bold label. */
+.labelled { padding-left: 1.1em; }
+
+.prose > p + .labelled { margin-top: 0.4em; }
+
+.labelled li + li { margin-top: 0.5em; }
+
+/* "Great founders do two things:" */
+.criteria { padding-left: 1.5em; }
+
+.criteria li { padding-left: 0.2em; }
+
+.criteria li + li { margin-top: 0.5em; }
+
+.criteria li::marker {
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
 }
 
-.flow-steps li {
+
+/* 7. Graphic: Problem → Solution ------------------------------------------
+   Two outlined panels. Phones: stacked, arrow pointing down.
+   Wider screens: side by side, arrow pointing right (section 12). */
+
+.ps {
+  --ps-gap: 2.25em;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--ps-gap);
+}
+
+.ps-panel {
   position: relative;
-  padding: 0.55em 0.75em;
+  padding: 0.75em 0.9em;
   border: 1px solid var(--ink);
-  line-height: 1.3;
-  text-align: center;
+  font-size: 0.95em;
+  line-height: 1.45;
 }
 
-/* Arrow shaft between boxes. */
-.flow-steps li + li::before {
+.ps-panel p { margin: 0; }
+
+/* The arrow: a shaft plus an arrowhead, in the gap before the second panel. */
+.ps-panel + .ps-panel::before {
   content: "";
   position: absolute;
   left: 50%;
   bottom: 100%;
   width: 1px;
-  height: var(--arrow-gap);
+  height: var(--ps-gap);
   background: var(--ink);
 }
 
-/* Arrowhead, pointing down into the box. */
-.flow-steps li + li::after {
+.ps-panel + .ps-panel::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -489,28 +304,97 @@ a:hover { text-decoration-thickness: 2px; }
   height: 0.5em;
   border-right: 1px solid var(--ink);
   border-bottom: 1px solid var(--ink);
-  transform: translateX(-50%) rotate(45deg);
+  transform: translateX(-50%) rotate(45deg);  /* points down */
 }
 
 
-/* 11. Links row (Part 4) ----------------------------------------------- */
+/* 8. Graphic: numbered cards ---------------------------------------------
+   Used twice: "How I'd decide yes or no" (six cards) and "Why the club
+   ecosystem is so strong" (four cards). Phones: one column. Wider screens:
+   two columns (section 12). */
+
+.score-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: card;
+}
+
+.score-cards li {
+  position: relative;
+  padding: 0.55em 0.75em 0.55em 2em;  /* room on the left for the number */
+  border: 1px solid var(--ink);
+  font-size: 0.95em;
+  line-height: 1.4;
+  counter-increment: card;
+}
+
+.score-cards li::before {
+  content: counter(card);
+  position: absolute;
+  left: 0.75em;
+  top: 0.55em;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+}
+
+
+
+/* 9. Graphic: proof numbers ----------------------------------------------
+   Phones: three rows, number on the left. Wider screens: three in a row,
+   number above its label (section 12). */
+
+.proof {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6em;
+  padding: 0.8em 0;
+  list-style: none;
+  border-block: 1px solid var(--rule);
+}
+
+.proof li {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr;
+  align-items: baseline;
+  gap: 0.6em;
+}
+
+.proof-num {
+  font-size: 1.8em;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.proof-label {
+  font-size: 0.9em;
+  line-height: 1.3;
+}
+
+
+/* 10. Links row and footer ------------------------------------------------ */
 
 .links-row {
-  margin: var(--block-gap) 0 0;
   padding-top: 0.8em;
   border-top: 1px solid var(--rule);
   font-size: 0.95em;
 }
 
+.prose > .links-row { margin-top: var(--block-gap); }
+
 /* Taller tap area without changing how the links look. */
 .links-row a {
   display: inline-block;
-  padding-block: 0.35em;
+  padding-block: 0.3em;
 }
 
 /* "Back to the top": a small link at the very bottom, clear of the iPhone home bar. */
 .site-footer {
-  margin-top: clamp(2rem, 1.5rem + 2.5vw, 3.25rem);
+  margin-top: clamp(1.75rem, 1.25rem + 2.5vw, 3rem);
   padding-bottom: calc(clamp(1.5rem, 1rem + 2vw, 2.5rem) + env(safe-area-inset-bottom));
 }
 
@@ -528,7 +412,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 
 
-/* 12. Accessibility utilities ---------------------------------------- */
+/* 11. Accessibility utilities ---------------------------------------- */
 
 .skip-link {
   position: absolute;
@@ -557,145 +441,89 @@ a:hover { text-decoration-thickness: 2px; }
 }
 
 
-/* 13. Wider screens ---------------------------------------------------- */
+/* 12. Wider screens ---------------------------------------------------- */
 
-/* Large phones in landscape, tablets and up: larger proof numbers
-   and a slightly larger nav. */
-@media (min-width: 30rem) {
-  .proof { --proof-gap: 3.5em; grid-template-columns: minmax(0, 12em) minmax(0, 13em); }
-  .proof li + li::before, .proof li + li::after { top: 1.15em; }  /* middle of the larger numbers */
-  .proof-num { font-size: 2.3em; }
-  .proof-label { font-size: 0.95em; }
-  .site-nav ul { justify-content: flex-start; gap: 1.25rem; }
-  .site-nav a { font-size: 1.0625rem; letter-spacing: var(--tracking-caps); }
+/* Large phones in landscape, tablets and up: proof numbers in a row. */
+@media (min-width: 36rem) {
+  .proof { grid-template-columns: repeat(3, 1fr); gap: 1.25em; }
+  .proof li { display: flex; flex-direction: column; gap: 0.25em; }
+  .proof-num { font-size: 2.2em; }
 }
 
-/* Tablets and laptops: the flow graphic runs left to right. */
-@media (min-width: 48rem) {
-  .flow { font-size: 0.85em; }
+/* Tablets and laptops: side-by-side panels and two columns of cards. */
+@media (min-width: 44rem) {
+  .fold-body { padding: 1.1em 1.25em 1.35em; }
 
-  .flow-steps {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    column-gap: var(--arrow-gap);
-  }
+  .ps { grid-template-columns: 1fr 1fr; --ps-gap: 2.5em; }
 
-  .flow-steps li {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .flow-steps li + li::before {
-    left: auto;
+  .ps-panel + .ps-panel::before {
+    left: auto; bottom: auto;
     right: 100%;
     top: 50%;
-    bottom: auto;
-    width: var(--arrow-gap);
+    width: var(--ps-gap);
     height: 1px;
   }
 
-  .flow-steps li + li::after {
+  .ps-panel + .ps-panel::after {
     left: -0.6em;
     top: 50%;
-    transform: translateY(-50%) rotate(-45deg);  /* now points right */
+    transform: translateY(-50%) rotate(-45deg);  /* points right */
   }
+
+  .score-cards { grid-template-columns: 1fr 1fr; gap: 0.75em; }
 }
 
 
-/* 14. Motion -----------------------------------------------------------
-   A few quiet animations, CSS only. All of them sit inside
-   "prefers-reduced-motion: no-preference", so anyone whose device asks
-   for less motion sees the page perfectly still. Nothing is hidden for
-   browsers that don't support an effect: they simply show the page. */
+/* 13. Motion -----------------------------------------------------------
+   A few quiet animations, CSS only, all inside
+   "prefers-reduced-motion: no-preference": anyone whose device asks for
+   less motion sees the page perfectly still. */
 
 @media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(0.5rem); }
     to   { opacity: 1; transform: none; }
   }
 
-  @keyframes fade {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-  }
+  /* Opening: name, role, intro and the four rows rise in, one after another. */
+  .intro > *, .sections > .fold { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .intro > :nth-child(2) { animation-delay: 0.08s; }
+  .intro > :nth-child(3) { animation-delay: 0.16s; }
+  .sections > .fold:nth-child(1) { animation-delay: 0.24s; }
+  .sections > .fold:nth-child(2) { animation-delay: 0.3s; }
+  .sections > .fold:nth-child(3) { animation-delay: 0.36s; }
+  .sections > .fold:nth-child(4) { animation-delay: 0.42s; }
 
-  /* 1. Opening: title, intro and contents rise into place, one after another. */
-  .intro > * { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  .intro > :nth-child(2) { animation-delay: 0.1s; }
-  .intro > :nth-child(3) { animation-delay: 0.2s; }
-
-  /* 2. Dropdowns: the row's wash eases on hover, the content fades in,
-     and bullet points float in one after another. */
+  /* Dropdowns: the wash eases on hover, the chevron turns smoothly, and the
+     content floats in piece by piece when opened. */
   .fold summary { transition: background-color 0.2s ease; }
+  .fold summary::after { transition: transform 0.2s ease, margin 0.2s ease; }
 
-  .fold[open] .fold-body { animation: fade 0.35s ease-out both; }
+  .fold[open] .fold-body > * { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .fold[open] .fold-body > :nth-child(2) { animation-delay: 0.05s; }
+  .fold[open] .fold-body > :nth-child(3) { animation-delay: 0.1s; }
+  .fold[open] .fold-body > :nth-child(4) { animation-delay: 0.15s; }
+  .fold[open] .fold-body > :nth-child(5) { animation-delay: 0.2s; }
+  .fold[open] .fold-body > :nth-child(n+6) { animation-delay: 0.25s; }
 
-  .fold[open] .labelled > li,
-  .fold[open] .fold-body.prose > * {
-    animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-  .fold[open] .labelled > li:nth-child(2) { animation-delay: 0.06s; }
-  .fold[open] .labelled > li:nth-child(3) { animation-delay: 0.12s; }
-  .fold[open] .labelled > li:nth-child(4) { animation-delay: 0.18s; }
-  .fold[open] .labelled > li:nth-child(5) { animation-delay: 0.24s; }
-  .fold[open] .labelled > li:nth-child(n+6) { animation-delay: 0.3s; }
-
-  /* 3. The flow graphic: the four steps appear in order. In the
-     Go-to-market dropdown, the bullets wait until the steps are in. */
-  .fold[open] .flow-steps li { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  .fold[open] .flow-steps li:nth-child(2) { animation-delay: 0.12s; }
-  .fold[open] .flow-steps li:nth-child(3) { animation-delay: 0.24s; }
-  .fold[open] .flow-steps li:nth-child(4) { animation-delay: 0.36s; }
-  .fold[open] .flow ~ .labelled > li { animation-delay: 0.45s; }
-  .fold[open] .flow ~ .labelled > li:nth-child(2) { animation-delay: 0.5s; }
-  .fold[open] .flow ~ .labelled > li:nth-child(3) { animation-delay: 0.55s; }
-  .fold[open] .flow ~ .labelled > li:nth-child(4) { animation-delay: 0.6s; }
-  .fold[open] .flow ~ .labelled > li:nth-child(n+5) { animation-delay: 0.65s; }
-
-  /* 4. Scrolling: a few key lines fade up as they come into view, and the
-     arrow between the two numbers draws itself (browsers that support
-     scroll-linked animation; others show everything as normal). */
-  @supports (animation-timeline: view()) {
-    @keyframes draw {
-      from { transform: scaleX(0); }
-      to   { transform: scaleX(1); }
-    }
-    @keyframes arrive {
-      0%, 75% { opacity: 0; }
-      100%    { opacity: 1; }
-    }
-
-    .facts > li,
-    .proof > li,
-    .criteria > li {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0 entry 5rem;  /* fully visible after a short scroll, even for long items */
-    }
-
-    .proof li + li::before {
-      transform-origin: left center;
-      animation: draw linear both;
-      animation-timeline: view();
-      animation-range: entry 30% entry 100%;
-    }
-
-    .proof li + li::after {
-      animation: arrive linear both;
-      animation-timeline: view();
-      animation-range: entry 30% entry 100%;
-    }
-  }
+  /* Boxes inside the graphics appear in order. */
+  .fold[open] .score-cards li { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .fold[open] .score-cards li:nth-child(1) { animation-delay: 0.3s; }
+  .fold[open] .score-cards li:nth-child(2) { animation-delay: 0.38s; }
+  .fold[open] .score-cards li:nth-child(3) { animation-delay: 0.46s; }
+  .fold[open] .score-cards li:nth-child(4) { animation-delay: 0.54s; }
+  .fold[open] .score-cards li:nth-child(5) { animation-delay: 0.62s; }
+  .fold[open] .score-cards li:nth-child(6) { animation-delay: 0.7s; }
 }
 
 
-/* 15. Print ------------------------------------------------------------ */
+/* 14. Print ------------------------------------------------------------ */
 
 @media print {
   body { background: none; font-size: 11pt; }
-  .site-nav, .skip-link, .site-footer { display: none; }
+  .skip-link, .site-footer { display: none; }
   .intro { padding-top: 0; }
   a { text-decoration: none; }
   .links-row a[href^="http"]::after,
@@ -707,6 +535,6 @@ a:hover { text-decoration-thickness: 2px; }
   .fold summary { background: none; border-bottom: 1px solid var(--rule); }
   .fold summary::after { display: none; }
 
-  .section-title, .lede { break-after: avoid; }
-  .fold, .proof, .flow, li { break-inside: avoid; }
+  .graphic-title { break-after: avoid; }
+  .ps, .scorecard, .proof, li { break-inside: avoid; }
 }

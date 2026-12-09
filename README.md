@@ -6,7 +6,7 @@ for the Principal role.
 - **Live page:** https://jakehramos.com/afore/
 - **Repository:** https://github.com/jakehramos/afore
 
-**Status:** restructured for skimming (2026-12-09). The wording is the owner's, used
+**Status:** restructured into an intro plus four dropdowns (2026-12-09). The wording is the owner's, used
 verbatim. Only typographic changes were made: curly quotes, en dashes and
 non-breaking spaces.
 
@@ -23,13 +23,16 @@ GitHub Pages automatically serves any other repository of the same account at
 `jakehramos.com/afore/` with **no DNS changes**. The two sites are completely
 separate: changing one never affects the other.
 
-The readers are busy investors who will skim for about two minutes, so each part
-makes its point in short visible text, with the details in dropdowns that are
-closed by default. The design stays in the essay site's family (paper colour,
+The readers are busy investors who will skim for about two minutes. The page opens
+with a short intro (who Jake is, that he's applying, and why the site exists), then
+four dropdowns, closed by default. Each dropdown row shows its title and a one-line
+preview, so a skimmer gets the point without opening anything. The design stays in the essay site's family (paper colour,
 EB Garamond, generous spacing), with stricter rules:
 - All text and links are black. Links are underlined; only hairlines are light grey.
 - Every heading of the same level has the same font, size and weight.
-- No section numbers, no links inside headings, and "Go-to-market" is always written in full.
+- No section numbers or "Part" labels, no links inside headings, and "Go-to-market" is always
+  written in full.
+- No dropdowns inside dropdowns: all content sits directly inside the four main ones.
 
 ## 2. Technology choices
 
@@ -37,7 +40,7 @@ EB Garamond, generous spacing), with stricter rules:
 |---|---|---|
 | Page | One plain HTML file (`index.html`) | Nothing to build or install. Readable for decades. |
 | Styling | One plain CSS file, design tokens at the top | Change a value once and it changes everywhere. |
-| JavaScript | None | Faster, more private and less to break. The memo opens with the browser's built-in `<details>` element. |
+| JavaScript | None | Faster, more private and less to break. The dropdowns use the browser's built-in `<details>` element. |
 | Typeface | EB Garamond, stored in the repository | The same files as the essay site. Free (SIL Open Font License). No outside font service. |
 | Hosting | GitHub Pages, via one GitHub Actions workflow | Free, HTTPS included, and it uses only GitHub's own official steps. |
 
@@ -69,7 +72,7 @@ All links inside the page are **relative** (for example `assets/css/main.css`, n
 ## 4. How to edit the text
 
 All wording is in `index.html`. Each part is marked with a comment such as
-`<!-- Part 2 -->`. To change text:
+`<!-- Dropdown 2 -->`. To change text:
 
 1. Find the sentence and edit it in place. Keep the surrounding tags
    (`<p>…</p>`, `<li>…</li>` and so on).
@@ -80,48 +83,47 @@ All wording is in `index.html`. Each part is marked with a comment such as
    new tab without giving that site access to this page. The email link is `mailto:`.
 4. Preview locally (section 4.1), then publish (section 5).
 
-Or ask Claude: "In Part 2, change … to …". CLAUDE.md tells it to use your
+Or ask Claude: "In the deal flow dropdown, change … to …". CLAUDE.md tells it to use your
 wording exactly and to preview before publishing.
 
 **Page outline and anchor links:**
-- Header (`#top`): title, intro with email, numbered table of contents.
-- Part 1, a startup (`#startup`): three labelled lines, then the "More background" dropdown.
-- Part 2, deal flow (`#deal-flow`): headline sentence, proof numbers, a paragraph, then the
-  "Go-to-market strategy" dropdown (with the flow graphic) and the Cactus Compute example dropdown.
-- Part 3, picking founders (`#founders`): headline sentence, the two criteria, then the
-  "Example: Aidan Pratt and Autostep" dropdown.
-- Part 4, why me (`#why-me`): three paragraphs with bold lead words, then the links row.
+- Intro (`#top`): one heading ("Jake Ramos: Supplement to My Afore Capital Application")
+  the intro paragraph (what the site is for and its four sections) with email. Always visible.
+- Dropdown 1, a startup (`#startup`): ContentOS, the Problem → Solution graphic, the market,
+  and the decision cards (six numbered cards).
+- Dropdown 2, deal flow (`#deal-flow`): headline, proof numbers, Bruin AI and KampusVC,
+  the four club ecosystem cards, the Cactus Compute proof, and the plan.
+- Dropdown 3, my philosophy for picking founders (`#founders`): the two criteria and the Autostep example.
+- Dropdown 4, the value I bring (`#why-me`): four paragraphs with bold lead-ins, then the links row.
 - Footer: a "Back to the top" link (`.site-footer`), hidden in print.
 
-The sticky nav (Startup · Deal Flow · Founders · Why Me) and the table of contents
-use the same four links.
+There is no sticky nav or table of contents: the four dropdown rows do that job.
 
 **Design patterns** (CSS class names):
-- `.toc`: the numbered table of contents under the intro.
-- `.section`: one part. A hairline rule above it, then the heading (`.section-title`).
-- `.lede`: the headline sentence in Parts 2 and 3. Larger than body text, smaller than the heading.
+- `.fold`: one of the four dropdowns (`<details>`/`<summary>`). The row holds `.fold-title`
+  and `.fold-preview`. Closed by default, a chevron that turns when opened, a tap row at
+  least 48px tall, and always printed open. Keep links out of the `<summary>` row: on a
+  phone, tapping a link there would open the link instead of the dropdown.
 - `.prose`: body text. Every paragraph and list uses the same spacing.
-- `.facts`: Part 1's three labelled lines, separated by hairlines.
-- `.proof`: Part 2's two big numbers (`.proof-num`) with labels (`.proof-label`), joined by a
-  CSS arrow: UCLA's admission rate, then Bruin AI's. Side by side at every width.
-- `.fold`: a dropdown (`<details>`/`<summary>`). Closed by default, a chevron that turns
-  when opened, a tap row at least 48px tall, and always printed open. Keep links out of the
-  `<summary>` row: on a phone, tapping a link there would open the link instead of the dropdown.
-  To add one, copy an existing `<details class="fold">…</details>` block.
-- `.flow`: the loop graphic in the Go-to-market dropdown. Plain HTML boxes; the arrows are
-  drawn in CSS. Vertical on phones, a row on screens 768px and wider.
-  Screen readers read the hidden sentence (`.visually-hidden`) instead of the boxes.
-- `.labelled`: a bulleted list whose items start with a bold label ("Why now:", "Map:" …).
-- `.criteria`: the numbered list in Part 3.
-- `.links-row`: the links at the end of Part 4, set apart by a hairline.
+- `.graphic-title`: the heading above a graphic (every h3 looks the same).
+- `.ps`: the Problem → Solution graphic. Two outlined panels with a CSS arrow; stacked on
+  phones, side by side from 704px.
+- `.scorecard` with `.score-cards`: numbered outlined cards. Used twice: "How I'd decide
+  yes or no" (six cards) and "Why the club ecosystem is so strong" (four cards). One column
+  on phones, two columns from 704px.
+- `.proof`: three big numbers (`.proof-num`) with labels (`.proof-label`); rows on phones,
+  side by side from 576px.
+- `.labelled`: a bulleted list whose items start with a bold label ("Map:", "Partner:" …).
+- `.criteria`: the numbered list in the founders dropdown.
+- `.links-row`: the links at the end of the last dropdown, set apart by a hairline.
 
-**Motion** (CSS only, section 14 of `main.css`): the header rises in on load; dropdown
-content and bullet points fade in one after another when opened; the flow graphic's
-boxes appear in order; Part 1's lines, the proof numbers and Part 3's criteria fade up
-as they scroll into view, and the arrow between the two numbers draws itself. All of it
-is off for visitors whose device asks for reduced motion, and in print. A "glide open"
-height animation for dropdowns was tried and removed: it left opened dropdowns blank
-in Edge.
+All arrows are drawn with CSS borders, so there are no images to load.
+
+**Motion** (CSS only, section 13 of `main.css`): the intro and the four rows rise in on
+load; when a dropdown opens, its content floats in piece by piece and the numbered
+cards appear in order. All of it is off for visitors whose device asks for
+reduced motion, and in print. (A "glide open" height animation for dropdowns was tried
+earlier and removed: it left opened dropdowns blank in Edge.)
 
 ### 4.1 Preview on your computer
 
@@ -224,11 +226,9 @@ up for the essay site and applies here too.
 
 Designed phone-first. It's checked at 320–430px (phones), 768px (tablet) and
 1280px+ (laptop), plus phone landscape:
-- A slim sticky bar (45px). All four links fit on phones 375px and wider. On narrower
-  phones the row swipes sideways. Every link is at least 44×44px.
-- The flow graphic stacks vertically on phones; the two proof numbers stay side by side, slightly smaller.
-- Tapping a link scrolls smoothly (CSS only) and stops with the heading just below the bar.
-- Dropdown rows are full-width and at least 48px tall.
+- The four dropdown rows are full-width and at least 48px tall.
+- Every graphic stacks on phones: the two panels, the numbered cards and the proof
+  numbers (one per row).
 - No sideways scrolling at any width. Long words and URLs wrap.
 - iPhone notch and home-bar areas are respected, and iOS doesn't inflate text in landscape.
 - Text is 19px on phones, rising to 22px on large screens.

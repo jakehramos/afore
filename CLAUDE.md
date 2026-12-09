@@ -12,8 +12,6 @@ Rules for AI sessions working in this repository. Details are in [README.md](REA
   public: a push to `main` publishes the page. Approval covers one deploy only.
 - **Explain outcomes in plain English.** The owner is non-technical. After a deploy,
   confirm the run in the Actions tab and give the live link: https://jakehramos.com/afore/
-- **KampusVC may be named** (the owner lifted the earlier ban on 2026-12-09), but only
-  in the owner's wording.
 - **No JavaScript and no third-party resources.** No scripts, frameworks, build steps,
   analytics, web fonts, CDNs or embeds. Everything the page loads comes from this repository.
 - Keep the security tags in `index.html` (Content Security Policy, referrer, `noindex`).
