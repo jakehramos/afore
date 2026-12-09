@@ -115,6 +115,14 @@ use the same four links.
 - `.criteria`: the numbered list in Part 3.
 - `.links-row`: the links at the end of Part 4, set apart by a hairline.
 
+**Motion** (CSS only, section 14 of `main.css`): the header rises in on load; dropdown
+content and bullet points fade in one after another when opened; the flow graphic's
+boxes appear in order; Part 1's lines, the proof numbers and Part 3's criteria fade up
+as they scroll into view, and the arrow between the two numbers draws itself. All of it
+is off for visitors whose device asks for reduced motion, and in print. A "glide open"
+height animation for dropdowns was tried and removed: it left opened dropdowns blank
+in Edge.
+
 ### 4.1 Preview on your computer
 
 In PowerShell:
@@ -136,7 +144,7 @@ the preview with **Ctrl+C**.
    (`.github/workflows/pages.yml`, visible under the repository's **Actions** tab):
    1. **Collect:** copies only the site files into a temporary folder.
    2. **Check:** stops the deploy if the page contains JavaScript, loads anything from
-      another website, mentions KampusVC, or has lost its `noindex` or security tag.
+      another website, or has lost its `noindex` or security tag.
    3. **Deploy:** GitHub's official deploy step publishes it, usually 1–2 minutes after the push.
 3. If the check fails, **nothing is deployed** and the previous version stays live.
    The failure shows with a red ✗ in the Actions tab, and GitHub emails the account owner.

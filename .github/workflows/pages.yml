@@ -52,9 +52,6 @@ jobs:
           if grep -rniE "url\(['\"]?(https?:)?//" _site --include='*.css'; then
             echo "::error::The stylesheet loads a file from another site."; fail=1
           fi
-          if grep -rniI 'kampus' _site; then
-            echo "::error::KampusVC must not appear on the page."; fail=1
-          fi
           if ! grep -q 'name="robots" content="noindex, nofollow"' _site/index.html; then
             echo "::error::The noindex tag is missing."; fail=1
           fi

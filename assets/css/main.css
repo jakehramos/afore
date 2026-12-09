@@ -21,7 +21,8 @@
    11. Links row (Part 4)
    12. Accessibility utilities
    13. Wider screens
-   14. Print
+   14. Motion (quiet animations; off for "reduce motion" and in print)
+   15. Print
    ===================================================================== */
 
 
@@ -594,7 +595,95 @@ main { padding-bottom: calc(clamp(2.5rem, 2rem + 3vw, 4rem) + env(safe-area-inse
 }
 
 
-/* 14. Print ------------------------------------------------------------ */
+/* 14. Motion -----------------------------------------------------------
+   A few quiet animations, CSS only. All of them sit inside
+   "prefers-reduced-motion: no-preference", so anyone whose device asks
+   for less motion sees the page perfectly still. Nothing is hidden for
+   browsers that don't support an effect: they simply show the page. */
+
+@media (prefers-reduced-motion: no-preference) {
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(0.5rem); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  @keyframes fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* 1. Opening: title, intro and contents rise into place, one after another. */
+  .intro > * { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .intro > :nth-child(2) { animation-delay: 0.1s; }
+  .intro > :nth-child(3) { animation-delay: 0.2s; }
+
+  /* 2. Dropdowns: the row's wash eases on hover, the content fades in,
+     and bullet points float in one after another. */
+  .fold summary { transition: background-color 0.2s ease; }
+
+  .fold[open] .fold-body { animation: fade 0.35s ease-out both; }
+
+  .fold[open] .labelled > li,
+  .fold[open] .fold-body.prose > * {
+    animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .fold[open] .labelled > li:nth-child(2) { animation-delay: 0.06s; }
+  .fold[open] .labelled > li:nth-child(3) { animation-delay: 0.12s; }
+  .fold[open] .labelled > li:nth-child(4) { animation-delay: 0.18s; }
+  .fold[open] .labelled > li:nth-child(5) { animation-delay: 0.24s; }
+  .fold[open] .labelled > li:nth-child(n+6) { animation-delay: 0.3s; }
+
+  /* 3. The flow graphic: the four steps appear in order. In the
+     Go-to-market dropdown, the bullets wait until the steps are in. */
+  .fold[open] .flow-steps li { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .fold[open] .flow-steps li:nth-child(2) { animation-delay: 0.12s; }
+  .fold[open] .flow-steps li:nth-child(3) { animation-delay: 0.24s; }
+  .fold[open] .flow-steps li:nth-child(4) { animation-delay: 0.36s; }
+  .fold[open] .flow ~ .labelled > li { animation-delay: 0.45s; }
+  .fold[open] .flow ~ .labelled > li:nth-child(2) { animation-delay: 0.5s; }
+  .fold[open] .flow ~ .labelled > li:nth-child(3) { animation-delay: 0.55s; }
+  .fold[open] .flow ~ .labelled > li:nth-child(4) { animation-delay: 0.6s; }
+  .fold[open] .flow ~ .labelled > li:nth-child(n+5) { animation-delay: 0.65s; }
+
+  /* 4. Scrolling: a few key lines fade up as they come into view, and the
+     arrow between the two numbers draws itself (browsers that support
+     scroll-linked animation; others show everything as normal). */
+  @supports (animation-timeline: view()) {
+    @keyframes draw {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+    @keyframes arrive {
+      0%, 75% { opacity: 0; }
+      100%    { opacity: 1; }
+    }
+
+    .facts > li,
+    .proof > li,
+    .criteria > li {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0 entry 5rem;  /* fully visible after a short scroll, even for long items */
+    }
+
+    .proof li + li::before {
+      transform-origin: left center;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 30% entry 100%;
+    }
+
+    .proof li + li::after {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 30% entry 100%;
+    }
+  }
+}
+
+
+/* 15. Print ------------------------------------------------------------ */
 
 @media print {
   body { background: none; font-size: 11pt; }
@@ -605,7 +694,8 @@ main { padding-bottom: calc(clamp(2.5rem, 2rem + 3vw, 4rem) + env(safe-area-inse
   .links-row a[href^="mailto"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }
 
   /* Print every dropdown open (supported in current Chrome, Edge and Safari). */
-  .fold::details-content { content-visibility: visible; display: block; }
+  .fold::details-content { content-visibility: visible; display: block; block-size: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
   .fold summary { background: none; border-bottom: 1px solid var(--rule); }
   .fold summary::after { display: none; }
 
