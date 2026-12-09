@@ -405,6 +405,8 @@ p, li { text-wrap: pretty; }
   font-size: 0.95em;
 }
 
+.site-footer p + p { padding-top: 0; border-top: 0; }  /* one line above the footer, not two */
+
 .site-footer a {
   display: inline-flex;
   align-items: center;

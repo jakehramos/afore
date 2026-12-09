@@ -88,14 +88,15 @@ wording exactly and to preview before publishing.
 
 **Page outline and anchor links:**
 - Intro (`#top`): one heading ("Jake Ramos: Supplement to My Afore Capital Application")
-  the intro paragraph (what the site is for and its four sections) with email. Always visible.
+  and the intro paragraph (what the site is for and its four sections) with email and
+  LinkedIn. Always visible.
 - Dropdown 1, a startup (`#startup`): ContentOS, the Problem → Solution graphic, the market,
   and the decision cards (six numbered cards).
 - Dropdown 2, deal flow (`#deal-flow`): headline, proof numbers, Bruin AI and KampusVC,
   the four club ecosystem cards, the Cactus Compute proof, and the plan.
 - Dropdown 3, my philosophy for picking founders (`#founders`): the two criteria and the Autostep example.
 - Dropdown 4, the value I bring (`#why-me`): four paragraphs with bold lead-ins, then the links row.
-- Footer: a "Back to the top" link (`.site-footer`), hidden in print.
+- Footer: email and LinkedIn, then a "Back to the top" link (`.site-footer`), hidden in print.
 
 There is no sticky nav or table of contents: the four dropdown rows do that job.
 
