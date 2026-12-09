@@ -6,8 +6,9 @@ for the Principal role.
 - **Live page:** https://jakehramos.com/afore/
 - **Repository:** https://github.com/jakehramos/afore
 
-**Status:** skeleton only (structure, design, security and deployment). All
-wording is placeholder text marked `[PLACEHOLDER: …]`, to be written in later steps.
+**Status:** final content and layout are in place (2026-12-08). The wording is the
+owner's, used verbatim. Only typographic changes were made: curly quotes, en dashes
+and non-breaking spaces.
 
 The page is deliberately hidden from search engines (`noindex, nofollow`). It's
 meant to be shared by link, not found by search.
@@ -23,8 +24,10 @@ GitHub Pages automatically serves any other repository of the same account at
 separate: changing one never affects the other.
 
 The design is a close cousin of the essay site: the same paper colour, ink,
-EB Garamond typeface and design tokens, plus a little more structure for a pitch
-(section numbers, stat tiles, a five-step plan, a pull quote and a callout box).
+EB Garamond typeface and design tokens, plus a little more structure for skimming.
+Each part opens with a paragraph you can read at a glance. Details and examples
+(the memo, the GTM strategy, the Cactus Compute and Aidan Pratt examples) sit in
+dropdowns that are closed by default.
 
 ## 2. Technology choices
 
@@ -63,28 +66,38 @@ All links inside the page are **relative** (for example `assets/css/main.css`, n
 
 ## 4. How to edit the text
 
-All wording is in `index.html`. Each section is marked with a comment such as
-`<!-- 2. Deal Flow -->`. To change text:
+All wording is in `index.html`. Each part is marked with a comment such as
+`<!-- Part 2 -->`. To change text:
 
-1. Find the `[PLACEHOLDER: …]` you want to replace and type the real text in its place.
-   Keep the surrounding tags (`<p>…</p>`, `<dd>…</dd>` and so on).
+1. Find the sentence and edit it in place. Keep the surrounding tags
+   (`<p>…</p>`, `<li>…</li>` and so on).
 2. In text, write `&` as `&amp;` and `<` as `&lt;`. Curly quotes and apostrophes (’ “ ”) are fine.
-3. Preview locally (section 4.1), then publish (section 5).
+   `&nbsp;` is a non-breaking space. It keeps pairs like "30&nbsp;MB" or "YC&nbsp;S25" on one line.
+3. **Links:** links to other websites are written as
+   `<a href="https://…" target="_blank" rel="noopener noreferrer">text</a>`, so they open in a
+   new tab without giving that site access to this page. The email link is `mailto:`.
+4. Preview locally (section 4.1), then publish (section 5).
 
-Or ask Claude: "Replace the Henry story placeholder with: …". CLAUDE.md tells it
-to use your wording exactly and to preview before publishing.
+Or ask Claude: "In Part 2, change … to …". CLAUDE.md tells it to use your
+wording exactly and to preview before publishing.
 
-**Sections and their anchor links:** Hero (`#top`), 01 The Startup (`#startup`),
-02 Deal Flow (`#deal-flow`), 03 Picking Founders (`#founders`), 04 Why Me (`#why-me`),
-Contact (`#contact`).
+**Page outline and anchor links:** header and intro (`#top`), Part 1 The Startup
+(`#startup`), Part 2 Deal Flow (`#deal-flow`), Part 3 Picking Founders (`#founders`),
+Part 4 Why Me (`#why-me`, which ends with the Links block). The sticky nav and the
+"Contents" line in the intro use the same four links.
 
 **Design patterns** (CSS class names):
-- `.section-num`: the small "01"–"04" label with a short hairline.
-- `.memo`: the fold-out "If I'd seen this at pre-seed" memo (`<details>`). Closed by default, tap to open.
-- `.stats` / `.stat`: the headline number tiles. One column on phones, three across on wider screens.
-- `.steps`: the numbered five-step plan.
-- `.pull-quote`: a large italic quotation with a rubric-red rule.
-- `.callout`: the shaded "In short" box.
+- `.section`: one part. A hairline rule above it, then the small "01"–"04" number (`.section-num`) and the heading.
+- `.prose`: body text. Every paragraph and list uses the same spacing.
+- `.fold`: a dropdown (`<details>`/`<summary>`), used for "Mini investment memo", "The GTM strategy",
+  the Cactus Compute example and the Aidan Pratt example. Keep links out of the `<summary>` row:
+  on a phone, tapping a link there would open the link instead of the dropdown.
+  It's closed by default, has a chevron that turns when opened, a tap row at least 48px tall,
+  and always prints open. To add a dropdown, copy an existing `<details class="fold">…</details>` block.
+- `.labelled`: a bulleted list whose items start with a bold label ("Why now:", "Map:" …).
+  `.yes` colours the "Yes." in "Verdict: Yes.".
+- `.criteria`: the numbered list in Part 3.
+- `.links`: the Links list at the end of Part 4, set apart by a hairline and a small-capitals label.
 
 ### 4.1 Preview on your computer
 
@@ -183,8 +196,10 @@ up for the essay site and applies here too.
 
 Designed phone-first. It's checked at 320–430px (phones), 768px (tablet) and
 1280px+ (laptop), plus phone landscape:
-- A slim sticky bar (45px). On phones the links form one swipeable row, with every link at least 44×44px.
+- A slim sticky bar (45px). All four links fit on phones 375px and wider. On narrower
+  phones the row swipes sideways. Every link is at least 44×44px.
 - Tapping a link scrolls smoothly (CSS only) and stops with the heading just below the bar.
+- Dropdown rows are full-width and at least 48px tall.
 - No sideways scrolling at any width. Long words and URLs wrap.
 - iPhone notch and home-bar areas are respected, and iOS doesn't inflate text in landscape.
 - Text is 19px on phones, rising to 22px on large screens.

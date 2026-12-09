@@ -19,4 +19,5 @@ Rules for AI sessions working in this repository. Details are in [README.md](REA
 - Keep the security tags in `index.html` (Content Security Policy, referrer, `noindex`).
 - Commit as `jakehramos <97527427+jakehramos@users.noreply.github.com>`. Never use a personal email.
 - Don't touch the essay site repository (`jakehramos/jakehramos.github.io`).
-- Placeholders look like `[PLACEHOLDER: …]`. Replace them only with text the owner gives you.
+- The page text is final and the owner's own. Change it only with wording the owner gives you.
+  If you spot a typo or a broken link, tell the owner instead of fixing it silently.
