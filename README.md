@@ -6,9 +6,9 @@ for the Principal role.
 - **Live page:** https://jakehramos.com/afore/
 - **Repository:** https://github.com/jakehramos/afore
 
-**Status:** final content and layout are in place (2026-12-08). The wording is the
-owner's, used verbatim. Only typographic changes were made: curly quotes, en dashes
-and non-breaking spaces.
+**Status:** restructured for skimming (2026-12-09). The wording is the owner's, used
+verbatim. Only typographic changes were made: curly quotes, en dashes and
+non-breaking spaces.
 
 The page is deliberately hidden from search engines (`noindex, nofollow`). It's
 meant to be shared by link, not found by search.
@@ -23,11 +23,13 @@ GitHub Pages automatically serves any other repository of the same account at
 `jakehramos.com/afore/` with **no DNS changes**. The two sites are completely
 separate: changing one never affects the other.
 
-The design is a close cousin of the essay site: the same paper colour, ink,
-EB Garamond typeface and design tokens, plus a little more structure for skimming.
-Each part opens with a paragraph you can read at a glance. Details and examples
-(the memo, the GTM strategy, the Cactus Compute and Aidan Pratt examples) sit in
-dropdowns that are closed by default.
+The readers are busy investors who will skim for about two minutes, so each part
+makes its point in short visible text, with the details in dropdowns that are
+closed by default. The design stays in the essay site's family (paper colour,
+EB Garamond, generous spacing), with stricter rules:
+- All text and links are black. Links are underlined; only hairlines are light grey.
+- Every heading of the same level has the same font, size and weight.
+- No section numbers, no links inside headings, and "Go-to-market" is always written in full.
 
 ## 2. Technology choices
 
@@ -81,23 +83,37 @@ All wording is in `index.html`. Each part is marked with a comment such as
 Or ask Claude: "In Part 2, change … to …". CLAUDE.md tells it to use your
 wording exactly and to preview before publishing.
 
-**Page outline and anchor links:** header and intro (`#top`), Part 1 The Startup
-(`#startup`), Part 2 Deal Flow (`#deal-flow`), Part 3 Picking Founders (`#founders`),
-Part 4 Why Me (`#why-me`, which ends with the Links block). The sticky nav and the
-"Contents" line in the intro use the same four links.
+**Page outline and anchor links:**
+- Header (`#top`): title, intro with email, numbered table of contents.
+- Part 1, a startup (`#startup`): three labelled lines, then the "More background" dropdown.
+- Part 2, deal flow (`#deal-flow`): headline sentence, proof numbers, a paragraph, then the
+  "Go-to-market strategy" dropdown (with the flow graphic) and the Cactus Compute example dropdown.
+- Part 3, picking founders (`#founders`): headline sentence, the two criteria, then the
+  "Example: Aidan Pratt and Autostep" subheading and paragraph.
+- Part 4, why me (`#why-me`): three paragraphs with bold lead words, then the links row.
+
+The sticky nav (Startup · Deal Flow · Founders · Why Me) and the table of contents
+use the same four links.
 
 **Design patterns** (CSS class names):
-- `.section`: one part. A hairline rule above it, then the small "01"–"04" number (`.section-num`) and the heading.
+- `.toc`: the numbered table of contents under the intro.
+- `.section`: one part. A hairline rule above it, then the heading (`.section-title`).
+- `.lede`: the headline sentence in Parts 2 and 3. Larger than body text, smaller than the heading.
 - `.prose`: body text. Every paragraph and list uses the same spacing.
-- `.fold`: a dropdown (`<details>`/`<summary>`), used for "Mini investment memo", "The GTM strategy",
-  the Cactus Compute example and the Aidan Pratt example. Keep links out of the `<summary>` row:
-  on a phone, tapping a link there would open the link instead of the dropdown.
-  It's closed by default, has a chevron that turns when opened, a tap row at least 48px tall,
-  and always prints open. To add a dropdown, copy an existing `<details class="fold">…</details>` block.
+- `.facts`: Part 1's three labelled lines, separated by hairlines.
+- `.proof`: Part 2's two big numbers (`.proof-num`) with labels (`.proof-label`), joined by a
+  CSS arrow: UCLA's admission rate, then Bruin AI's. Side by side at every width.
+- `.sub-title`: a subheading inside a part (the Autostep example in Part 3).
+- `.fold`: a dropdown (`<details>`/`<summary>`). Closed by default, a chevron that turns
+  when opened, a tap row at least 48px tall, and always printed open. Keep links out of the
+  `<summary>` row: on a phone, tapping a link there would open the link instead of the dropdown.
+  To add one, copy an existing `<details class="fold">…</details>` block.
+- `.flow`: the loop graphic in the Go-to-market dropdown. Plain HTML boxes; the arrows are
+  drawn in CSS. Vertical on phones, a row on screens 768px and wider.
+  Screen readers read the hidden sentence (`.visually-hidden`) instead of the boxes.
 - `.labelled`: a bulleted list whose items start with a bold label ("Why now:", "Map:" …).
-  `.yes` colours the "Yes." in "Verdict: Yes.".
 - `.criteria`: the numbered list in Part 3.
-- `.links`: the Links list at the end of Part 4, set apart by a hairline and a small-capitals label.
+- `.links-row`: the links at the end of Part 4, set apart by a hairline.
 
 ### 4.1 Preview on your computer
 
@@ -140,8 +156,8 @@ git revert <commit-id>            # creates a new commit that undoes it
 git push                          # the page returns to the earlier state
 ```
 
-`git revert` adds a new commit instead of erasing history. That is deliberate:
-the `main` branch is protected against history rewrites (see section 7).
+`git revert` adds a new commit instead of erasing history, which keeps every
+earlier version recoverable.
 
 To take the page offline entirely: github.com → this repository → **Settings → Pages**
 → **Unpublish site** (or delete the repository).
@@ -167,8 +183,9 @@ To take the page offline entirely: github.com → this repository → **Settings
 - **`.gitignore`** blocks `drafts/`, `private/`, secrets and OS junk files.
 
 ### Configured on github.com (see section 8)
-Pages source, HTTPS enforcement, branch ruleset, Actions permissions, secret
-scanning with push protection, and disabled wiki and projects.
+Pages source and HTTPS enforcement are on. The other recommended settings (branch
+ruleset, Actions permissions, secret scanning with push protection, disabled wiki and
+projects) are listed in section 8 but not applied.
 
 ### Limitations of the free GitHub Pages plan
 - **The repository must be public.** All files and the full history are visible to
@@ -179,15 +196,18 @@ scanning with push protection, and disabled wiki and projects.
 
 ## 8. GitHub settings (stored on github.com, not in the code)
 
-| Setting | Value | Where on github.com |
-|---|---|---|
-| Pages source | **GitHub Actions** | Settings → Pages → Build and deployment → Source |
-| HTTPS | **Enforce HTTPS** on | Settings → Pages |
-| Branch ruleset on `main` | Block force pushes and branch deletion | Settings → Rules → Rulesets |
-| Allowed actions | **Only actions created by GitHub** | Settings → Actions → General → Actions permissions |
-| Workflow token | **Read repository contents** (read-only); PR creation/approval off | Settings → Actions → General → Workflow permissions |
-| Secret scanning + push protection | **On** | Settings → Advanced Security (or Code security) |
-| Wiki, Projects | **Off** | Settings → General → Features |
+| Setting | Recommended value | Status (2026-12-09) | Where on github.com |
+|---|---|---|---|
+| Pages source | **GitHub Actions** | On | Settings → Pages → Build and deployment → Source |
+| HTTPS | **Enforce HTTPS** on | On | Settings → Pages |
+| Branch ruleset on `main` | Block force pushes and branch deletion | Not applied (owner's choice) | Settings → Rules → Rulesets |
+| Allowed actions | **Only actions created by GitHub** | Not applied (owner's choice) | Settings → Actions → General → Actions permissions |
+| Workflow token | **Read repository contents** (read-only); PR creation/approval off | Not applied (owner's choice) | Settings → Actions → General → Workflow permissions |
+| Secret scanning + push protection | **On** | Not applied (owner's choice) | Settings → Advanced Security (or Code security) |
+| Wiki, Projects | **Off** | Not applied (owner's choice) | Settings → General → Features |
+
+The workflow file itself still limits its own permissions and uses only GitHub-owned
+actions, whatever these settings say.
 
 Account-level security (two-factor authentication, private email) is already set
 up for the essay site and applies here too.
@@ -198,6 +218,7 @@ Designed phone-first. It's checked at 320–430px (phones), 768px (tablet) and
 1280px+ (laptop), plus phone landscape:
 - A slim sticky bar (45px). All four links fit on phones 375px and wider. On narrower
   phones the row swipes sideways. Every link is at least 44×44px.
+- The flow graphic stacks vertically on phones; the two proof numbers stay side by side, slightly smaller.
 - Tapping a link scrolls smoothly (CSS only) and stops with the heading just below the bar.
 - Dropdown rows are full-width and at least 48px tall.
 - No sideways scrolling at any width. Long words and URLs wrap.

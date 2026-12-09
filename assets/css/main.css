@@ -1,8 +1,9 @@
 /* =====================================================================
    Afore page stylesheet
    ---------------------------------------------------------------------
-   A close cousin of the essay site (jakehramos.com): same paper, ink,
-   typeface and tokens, with a little more structure for skimming.
+   Same visual family as the essay site (jakehramos.com): paper background,
+   EB Garamond, generous spacing. On this page all text and links are
+   black; only hairline rules and borders are light grey.
 
    Written mobile-first: the rules outside any @media block are the
    phone layout; the @media blocks near the end add to it on wider screens.
@@ -11,21 +12,23 @@
    2. Design tokens (change the look here)
    3. Base: page, links, focus
    4. Sticky navigation
-   5. Header and intro
-   6. Sections: rules, numbers, titles, prose rhythm
-   7. Dropdowns (<details>): memo, GTM strategy, examples
-   8. Lists: labelled bullets, numbered criteria
-   9. Links block and footer
-   10. Accessibility utilities
-   11. Wider screens
-   12. Print
+   5. Header, intro and table of contents
+   6. Sections: rules, headings, headline sentences, prose rhythm
+   7. Labelled lines (Part 1) and lists
+   8. Proof numbers (Part 2)
+   9. Dropdowns (<details>)
+   10. Flow graphic (inside the Go-to-market dropdown)
+   11. Links row (Part 4)
+   12. Accessibility utilities
+   13. Wider screens
+   14. Print
    ===================================================================== */
 
 
 /* 1. Fonts ------------------------------------------------------------
    EB Garamond, self-hosted (SIL Open Font License, see assets/fonts/OFL.txt).
    The same trimmed files as the essay site. Only the upright file is
-   preloaded (in index.html); the italic loads when first needed. */
+   preloaded (in index.html); the italic loads only if ever needed. */
 
 @font-face {
   font-family: "EB Garamond";
@@ -45,39 +48,37 @@
 
 
 /* 2. Design tokens ----------------------------------------------------
-   Colours are identical to the essay site.
-   Contrast on --paper: ink 14.1:1, ink-muted 5.4:1, accent 8.4:1.
-   On the --tint wash (dropdown rows): ink 12.9:1, ink-muted 4.9:1,
-   accent 7.7:1. All pass WCAG AA; body text passes AAA. */
+   Contrast of --ink: 14.1:1 on --paper, 12.9:1 on the --tint wash
+   (WCAG AAA). The grey --rule is used only for lines, never for text. */
 
 :root {
-  --paper:        #f2ead8;  /* page background */
-  --ink:          #211c16;  /* body text */
-  --ink-muted:    #6a5c4c;  /* labels and secondary text */
-  --accent:       #6e2f1f;  /* links, section numbers ("rubric" red-brown) */
-  --accent-hover: #4f2216;
-  --rule:         #cbbd9f;  /* hairline dividers */
-  --rule-strong:  #a8977a;  /* stronger hairlines, link underlines */
-  --tint:         rgba(110, 92, 60, 0.07);  /* wash behind dropdown rows */
-  --selection:    #e3d5b5;
+  --paper:     #f2ead8;  /* page background, as on the essay site */
+  --ink:       #211c16;  /* ALL text and links: the essay site's black */
+  --rule:      #c6c0b4;  /* light grey hairlines and borders */
+  --tint:      rgba(110, 92, 60, 0.07);  /* faint wash behind dropdown rows */
+  --tint-hover: rgba(110, 92, 60, 0.13);
+  --selection: #e3d5b5;
 
   /* Type */
   --font-text: "EB Garamond", Garamond, "Iowan Old Style", "Palatino Linotype",
                Palatino, "Book Antiqua", Georgia, serif;
-  --text-size: clamp(1.1875rem, 1.05rem + 0.55vw, 1.375rem);  /* 19px → 22px */
-  --leading:   1.6;
-  --tracking-caps: 0.08em;  /* letter-spacing for small-capital labels */
+  --text-size: clamp(1.1875rem, 1.05rem + 0.55vw, 1.375rem);  /* body: 19px → 22px */
+  --h1-size:   clamp(2.25rem, 1.6rem + 3vw, 3.4rem);
+  --h2-size:   clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem);         /* every part heading */
+  --lede-size: 1.18em;                                         /* headline sentence: between body and h2 */
+  --leading:   1.55;
+  --tracking-caps: 0.08em;
 
-  /* Rhythm: one paragraph gap and one block gap, used everywhere. */
-  --flow:       1em;      /* between paragraphs */
-  --block-gap:  1.6em;    /* before dropdowns and the links block */
+  /* Rhythm */
+  --flow:      1em;     /* between paragraphs */
+  --block-gap: 1.35em;  /* before dropdowns, proof numbers, links row */
 
   /* Layout */
-  --measure: 32em;          /* text column, about 65–75 characters per line */
-  --gutter:  1.25rem;       /* minimum side margin on phones */
-  --nav-h:   2.75rem;       /* sticky bar height = 44px tap target */
-  --section-gap: clamp(3rem, 2rem + 4vw, 4.5rem);       /* space above each hairline */
-  --section-pad: clamp(2.25rem, 1.5rem + 3vw, 3.25rem); /* space below it */
+  --measure: 32em;      /* text column, about 65–75 characters per line */
+  --gutter:  1.25rem;   /* minimum side margin on phones */
+  --nav-h:   2.75rem;   /* sticky bar height = 44px tap target */
+  --section-gap: clamp(2rem, 1.5rem + 2.5vw, 3.25rem);   /* space above each hairline */
+  --section-pad: clamp(1.5rem, 1.1rem + 1.75vw, 2.25rem); /* space below it */
 }
 
 
@@ -116,26 +117,26 @@ body {
 
 b, strong { font-weight: 600; }
 
+/* Links: black, with a clear underline. Hovering thickens the underline. */
 a {
-  color: var(--accent);
+  color: var(--ink);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: var(--rule-strong);
-  text-underline-offset: 0.18em;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.2em;
 }
 
-a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
+a:hover { text-decoration-thickness: 2px; }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
   border-radius: 1px;
 }
 
-/* Small-capital label style, as on the essay site. */
+/* Small-capital label style, as on the essay site (used in the nav). */
 .caps {
   font-variant-caps: all-small-caps;
-  font-variant-numeric: oldstyle-nums;
   letter-spacing: var(--tracking-caps);
 }
 
@@ -164,17 +165,9 @@ a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   border-bottom: 1px solid var(--rule);
 }
 
-.nav-inner {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-
 .site-nav ul {
   display: flex;
-  flex: 1;
   justify-content: space-between;
-  min-width: 0;
   margin: 0 -0.4rem;  /* lines the first and last words up with the text column */
   padding: 0;
   list-style: none;
@@ -191,111 +184,210 @@ a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   min-height: var(--nav-h);
   min-width: 44px;
   padding-inline: 0.4rem;
-  color: var(--ink-muted);
-  font-size: 1rem;  /* 16px; small capitals still read clearly, and all four fit on a 375px phone */
+  font-size: 1rem;  /* 16px small capitals: all four fit on a 375px phone */
   letter-spacing: 0.06em;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.site-nav a:hover { color: var(--ink); }
+.site-nav a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 
 /* Inside the scrolling row, draw focus outlines inward so they aren't cut off. */
-.site-nav ul a:focus-visible { outline-offset: -4px; }
-
-.site-nav .nav-home { display: none; }  /* shown on laptops, see section 12 */
-
-.nav-num {
-  display: none;  /* section numbers appear in the bar on wider screens */
-  margin-right: 0.35em;
-  color: var(--accent);
-  font-variant-numeric: lining-nums tabular-nums;
-}
+.site-nav a:focus-visible { outline-offset: -4px; }
 
 
-/* 5. Header and intro ------------------------------------------------- */
+/* 5. Header, intro and table of contents ----------------------------- */
 
 .intro {
-  padding-top: clamp(2.75rem, 1.75rem + 5vw, 6rem);
+  padding-top: clamp(1.75rem, 1.25rem + 2.5vw, 3.5rem);
   scroll-margin-top: calc(var(--nav-h) + env(safe-area-inset-top) + 3rem);
 }
 
-.eyebrow {
-  margin: 0 0 0.75em;
-  color: var(--ink-muted);
-  font-size: 0.9em;
-  line-height: 1.35;
-  text-wrap: balance;
-}
-
 .title {
-  margin: 0 0 0.6em;
-  font-size: clamp(2.25rem, 1.5rem + 3.4vw, 3.6rem);
+  margin: 0 0 0.45em;
+  font-size: var(--h1-size);
   font-weight: 500;
-  line-height: 1.08;
+  line-height: 1.1;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
-/* The ampersand in Garamond italic, in the rubric colour: the one flourish. */
-.amp {
-  color: var(--accent);
-  font-style: italic;
-  font-weight: 400;
+/* Table of contents: a numbered list, each line a link. */
+.toc {
+  margin-top: 1.1em;
+  padding: 0.5em 0 0;
+  border-top: 1px solid var(--rule);
 }
 
-.contents { margin-top: var(--flow); }
-.contents p { margin: 0; }
+.toc ol {
+  margin: 0;
+  padding-left: 1.5em;
+}
 
-/* A little extra height so each contents link is easier to tap. */
-.contents a {
+.toc li::marker { font-variant-numeric: lining-nums; }
+
+/* A taller tap area for each line without changing how it looks. */
+.toc a {
   display: inline-block;
-  padding-block: 0.15em;
-  white-space: nowrap;
+  padding-block: 0.2em;
 }
 
+/* Email and LinkedIn, on their own line under the intro. */
+.prose > .contact { margin-top: 0.5em; }
 
-/* 6. Sections: rules, numbers, titles, prose rhythm ------------------ */
+
+/* 6. Sections: rules, headings, headline sentences, prose rhythm ----- */
 
 .section {
   margin-top: var(--section-gap);
   padding-top: var(--section-pad);
   border-top: 1px solid var(--rule);  /* the thin rule between parts */
-  /* When a nav link jumps here, the heading stops just below the sticky
-     bar and the rule above it tucks under the bar. */
+  /* When a link jumps here, the heading stops just below the sticky bar
+     and the rule above it tucks under the bar. */
   scroll-margin-top: calc(var(--nav-h) + env(safe-area-inset-top) + 1.25rem - var(--section-pad));
 }
 
+/* Every part heading: one font, size and weight. */
 .section-title {
-  margin: 0 0 0.75em;
-  font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.1rem);
+  margin: 0 0 0.6em;
+  font-size: var(--h2-size);
   font-weight: 500;
   line-height: 1.2;
   text-wrap: balance;
 }
 
-/* "01"–"04": small, in the rubric colour, above the heading. */
-.section-num {
-  display: block;
-  margin-bottom: 0.55em;
-  color: var(--accent);
-  font-size: 1rem;
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: 0.12em;
-  line-height: 1;
+/* The headline sentence: the section's main point at a glance. */
+.lede {
+  margin: 0 0 0.9em;
+  font-size: var(--lede-size);
+  font-weight: 400;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* Subheading inside a part (Part 3's example). One style for every h3. */
+.sub-title {
+  margin: 1.35em 0 0.4em;
+  font-size: var(--lede-size);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
 /* Paragraph spacing: the same gap everywhere on the page. */
 .prose > * { margin-block: 0; }
 .prose > * + * { margin-top: var(--flow); }
 
-/* Avoid a single word stranded on the last line of a paragraph or item
-   (browsers that don't support this simply ignore it). */
-.prose p, .prose li { text-wrap: pretty; }
+/* Avoid a single word stranded on the last line (ignored where unsupported). */
+.prose p, li { text-wrap: pretty; }
 
 
-/* 7. Dropdowns (<details>): memo, GTM strategy, examples ------------
+/* 7. Labelled lines (Part 1) and lists -------------------------------- */
+
+/* Part 1's three facts: no bullets, clearly spaced apart. */
+.facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li + li {
+  margin-top: 0.8em;
+  padding-top: 0.8em;
+  border-top: 1px solid var(--rule);
+}
+
+/* Bullets inside dropdowns, each starting with a bold label. */
+.labelled {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.labelled li + li { margin-top: 0.65em; }
+
+/* The verdict's numbered points, inside the bulleted list. */
+.labelled ol {
+  margin: 0.35em 0 0;
+  padding-left: 1.3em;
+}
+
+.labelled ol li + li { margin-top: 0.3em; }
+
+.labelled ol li::marker { font-variant-numeric: lining-nums; }
+
+/* Part 3's two criteria. */
+.criteria { padding-left: 1.5em; }
+
+.criteria li { padding-left: 0.2em; }
+
+.criteria li + li { margin-top: 0.5em; }
+
+.criteria li::marker {
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+}
+
+
+/* 8. Proof numbers (Part 2) --------------------------------------------
+   Two filters side by side with an arrow between them: UCLA, then the
+   club inside it. Slightly smaller on phones (section 13). */
+
+.proof {
+  --proof-gap: 2.75em;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--proof-gap);
+  margin: 0 0 var(--block-gap);
+  padding: 0.9em 0;
+  list-style: none;
+  border-block: 1px solid var(--rule);
+}
+
+.proof li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+}
+
+/* The arrow between the two numbers: a line plus an arrowhead. */
+.proof li + li::before {
+  content: "";
+  position: absolute;
+  top: 0.95em;
+  right: calc(100% + 0.5em);
+  width: calc(var(--proof-gap) - 1em);
+  height: 1px;
+  background: var(--ink);
+}
+
+.proof li + li::after {
+  content: "";
+  position: absolute;
+  top: 0.95em;
+  right: calc(100% + 0.55em);
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+.proof-num {
+  font-size: 1.9em;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.proof-label {
+  font-size: 0.85em;
+  line-height: 1.3;
+}
+
+
+/* 9. Dropdowns (<details>) ----------------------------------------------
    Closed by default. The whole row is the tap target, with a hairline
    border, a light wash and a chevron that turns when opened. No JavaScript:
    the browser's own open/close behaviour does the work. */
@@ -306,6 +398,8 @@ a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   border-radius: 2px;
 }
 
+.fold + .fold { margin-top: 0.75em; }  /* stacked dropdowns sit closer together */
+
 .fold summary {
   display: flex;
   align-items: center;
@@ -314,15 +408,16 @@ a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   min-height: 48px;
   padding: 0.6em 1em;
   background: var(--tint);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.3;
   cursor: pointer;
   list-style: none;  /* hide the default triangle */
+  text-wrap: balance;  /* no single word left alone on a second line */
 }
 
 .fold summary::-webkit-details-marker { display: none; }
 
-.fold summary:hover { color: var(--accent); }
+.fold summary:hover { background: var(--tint-hover); }
 
 .fold summary:focus-visible { outline-offset: 2px; }
 
@@ -333,8 +428,8 @@ a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   width: 0.55em;
   height: 0.55em;
   margin: -0.3em 0.2em 0 0;
-  border-right: 1.5px solid var(--accent);
-  border-bottom: 1.5px solid var(--accent);
+  border-right: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
   transform: rotate(45deg);
 }
 
@@ -349,86 +444,82 @@ a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 
 .fold[open] summary { border-bottom: 1px solid var(--rule); }
 
-.fold-body { padding: 1em 1em 1.15em; }
-
-/* Dropdowns stacked one after another sit closer together. */
-.fold + .fold { margin-top: 0.75em; }
+.fold-body { padding: 1em 1em 1.1em; }
 
 
-/* 8. Lists: labelled bullets, numbered criteria ---------------------- */
+/* 10. Flow graphic (inside the Go-to-market dropdown) -----------------
+   Four outlined boxes joined by arrows.
+   Phones: a vertical column with downward arrows. Wider screens: a row (section 13).
+   The arrows are drawn with CSS; screen readers get the hidden sentence
+   in index.html instead. */
 
-/* Bullets whose items start with a bold label ("Why now:", "Map:" ...). */
-.labelled { padding-left: 1.1em; }
-
-.labelled li + li { margin-top: 0.75em; }
-
-.labelled li::marker { color: var(--rule-strong); }
-
-/* "Verdict: Yes." -- the "Yes" in the rubric colour, nothing louder. */
-.yes { color: var(--accent); }
-
-/* Part 3's two criteria: numbers in the rubric colour. */
-.criteria { padding-left: 1.5em; }
-
-.criteria li { padding-left: 0.2em; }
-
-.criteria li + li { margin-top: 0.6em; }
-
-.criteria li::marker {
-  color: var(--accent);
-  font-weight: 600;
-  font-variant-numeric: lining-nums;
-}
-
-
-/* 9. Links block and footer ----------------------------------------- */
-
-.links {
-  margin-top: var(--block-gap);
-  padding-top: 1.1em;
-  border-top: 1px solid var(--rule);
-}
-
-.links-title {
-  margin: 0 0 0.4em;
-  color: var(--ink-muted);
+.flow {
+  --arrow-gap: 1.75em;
+  margin: 0.1em 0 1.25em;
   font-size: 0.95em;
-  font-weight: 400;
 }
 
-.links ul {
+.flow-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--arrow-gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.links li + li { margin-top: 0.3em; }
+.flow-steps li {
+  position: relative;
+  padding: 0.55em 0.75em;
+  border: 1px solid var(--ink);
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* Arrow shaft between boxes. */
+.flow-steps li + li::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 1px;
+  height: var(--arrow-gap);
+  background: var(--ink);
+}
+
+/* Arrowhead, pointing down into the box. */
+.flow-steps li + li::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -0.6em;
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+
+/* 11. Links row (Part 4) ----------------------------------------------- */
+
+.links-row {
+  margin: var(--block-gap) 0 0;
+  padding-top: 0.8em;
+  border-top: 1px solid var(--rule);
+  font-size: 0.95em;
+}
 
 /* Taller tap area without changing how the links look. */
-.links a {
+.links-row a {
   display: inline-block;
-  padding-block: 0.2em;
+  padding-block: 0.35em;
 }
 
-.site-footer {
-  margin-top: var(--section-gap);
-  padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));  /* clear the iPhone home bar */
-}
-
-.site-footer p {
-  margin: 0;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--rule);
-  font-size: 0.9em;
-}
-
-.site-footer a {
-  display: inline-block;
-  padding-block: 0.6em;
-}
+main { padding-bottom: calc(clamp(2.5rem, 2rem + 3vw, 4rem) + env(safe-area-inset-bottom)); }
 
 
-/* 10. Accessibility utilities ---------------------------------------- */
+/* 12. Accessibility utilities ---------------------------------------- */
 
 .skip-link {
   position: absolute;
@@ -437,49 +528,87 @@ a:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   top: 1rem;
   padding: 0.4em 0.8em;
   background: var(--paper);
-  color: var(--accent);
+  color: var(--ink);
   transform: translateY(-300%);
 }
 
 .skip-link:focus { transform: none; }
 
-
-/* 11. Wider screens ---------------------------------------------------- */
-
-/* Large phones in landscape, tablets and up: numbers in the nav. */
-@media (min-width: 40rem) {
-  .nav-num { display: inline; }
-  .site-nav a { padding-inline: 0.6rem; font-size: 1.0625rem; letter-spacing: var(--tracking-caps); }
-  .site-nav ul { margin-inline: -0.6rem; }
+/* Read aloud by screen readers, invisible on screen. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
-/* Laptops: add the name to the left of the bar. */
-@media (min-width: 60rem) {
-  .site-nav .nav-home {
-    display: flex;
-    margin-right: auto;
-    padding-inline: 0;
-    color: var(--ink);
+
+/* 13. Wider screens ---------------------------------------------------- */
+
+/* Large phones in landscape, tablets and up: larger proof numbers
+   and a slightly larger nav. */
+@media (min-width: 30rem) {
+  .proof { --proof-gap: 3.5em; grid-template-columns: minmax(0, 12em) minmax(0, 13em); }
+  .proof li + li::before, .proof li + li::after { top: 1.15em; }  /* middle of the larger numbers */
+  .proof-num { font-size: 2.3em; }
+  .proof-label { font-size: 0.95em; }
+  .site-nav ul { justify-content: flex-start; gap: 1.25rem; }
+  .site-nav a { font-size: 1.0625rem; letter-spacing: var(--tracking-caps); }
+}
+
+/* Tablets and laptops: the flow graphic runs left to right. */
+@media (min-width: 48rem) {
+  .flow { font-size: 0.85em; }
+
+  .flow-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    column-gap: var(--arrow-gap);
   }
-  .site-nav ul { flex: none; }
+
+  .flow-steps li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .flow-steps li + li::before {
+    left: auto;
+    right: 100%;
+    top: 50%;
+    bottom: auto;
+    width: var(--arrow-gap);
+    height: 1px;
+  }
+
+  .flow-steps li + li::after {
+    left: -0.6em;
+    top: 50%;
+    transform: translateY(-50%) rotate(-45deg);  /* now points right */
+  }
 }
 
 
-/* 12. Print ------------------------------------------------------------ */
+/* 14. Print ------------------------------------------------------------ */
 
 @media print {
   body { background: none; font-size: 11pt; }
-  .site-nav, .skip-link, .site-footer { display: none; }
+  .site-nav, .skip-link { display: none; }
   .intro { padding-top: 0; }
-  a { color: inherit; text-decoration: none; }
-  .links a[href^="http"]::after,
-  .links a[href^="mailto"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }
+  a { text-decoration: none; }
+  .links-row a[href^="http"]::after,
+  .links-row a[href^="mailto"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }
 
-  /* Print both dropdowns open (supported in current Chrome, Edge and Safari). */
+  /* Print every dropdown open (supported in current Chrome, Edge and Safari). */
   .fold::details-content { content-visibility: visible; display: block; }
   .fold summary { background: none; border-bottom: 1px solid var(--rule); }
   .fold summary::after { display: none; }
 
-  .section-title, .links-title { break-after: avoid; }
-  .fold, .links, li { break-inside: avoid; }
+  .section-title, .lede { break-after: avoid; }
+  .fold, .proof, .flow, li { break-inside: avoid; }
 }
