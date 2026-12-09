@@ -89,8 +89,9 @@ wording exactly and to preview before publishing.
 - Part 2, deal flow (`#deal-flow`): headline sentence, proof numbers, a paragraph, then the
   "Go-to-market strategy" dropdown (with the flow graphic) and the Cactus Compute example dropdown.
 - Part 3, picking founders (`#founders`): headline sentence, the two criteria, then the
-  "Example: Aidan Pratt and Autostep" subheading and paragraph.
+  "Example: Aidan Pratt and Autostep" dropdown.
 - Part 4, why me (`#why-me`): three paragraphs with bold lead words, then the links row.
+- Footer: a "Back to the top" link (`.site-footer`), hidden in print.
 
 The sticky nav (Startup · Deal Flow · Founders · Why Me) and the table of contents
 use the same four links.
@@ -103,7 +104,6 @@ use the same four links.
 - `.facts`: Part 1's three labelled lines, separated by hairlines.
 - `.proof`: Part 2's two big numbers (`.proof-num`) with labels (`.proof-label`), joined by a
   CSS arrow: UCLA's admission rate, then Bruin AI's. Side by side at every width.
-- `.sub-title`: a subheading inside a part (the Autostep example in Part 3).
 - `.fold`: a dropdown (`<details>`/`<summary>`). Closed by default, a chevron that turns
   when opened, a tap row at least 48px tall, and always printed open. Keep links out of the
   `<summary>` row: on a phone, tapping a link there would open the link instead of the dropdown.
